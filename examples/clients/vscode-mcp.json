@@ -1,0 +1,17 @@
+{
+  "servers": {
+    "launchpad-ts": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["${workspaceFolder}/templates/ts-server/dist/index.js"]
+    },
+    "launchpad-http": {
+      "type": "http",
+      "url": "http://localhost:3000/mcp",
+      "headers": { "Authorization": "Bearer ${input:launchpad-token}" }
+    }
+  },
+  "inputs": [
+    { "id": "launchpad-token", "type": "promptString", "description": "MCP_AUTH_TOKEN", "password": true }
+  ]
+}

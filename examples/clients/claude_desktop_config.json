@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "launchpad-ts": {
+      "command": "node",
+      "args": ["E:\\Project\\MCP-Launchpad\\templates\\ts-server\\dist\\index.js"],
+      "env": {
+        "DATABASE_URL": "postgresql://mcp_reader:mcp_reader@localhost:5432/launchpad"
+      }
+    },
+    "launchpad-py": {
+      "command": "uv",
+      "args": ["--directory", "E:\\Project\\MCP-Launchpad\\templates\\py-server", "run", "mcp-launchpad"]
+    }
+  }
+}
