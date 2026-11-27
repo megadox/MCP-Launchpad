@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import type { QueryResult, ReadOnlyDb } from '../src/connectors/postgres.js';
+import { parseInt8, type QueryResult, type ReadOnlyDb } from '../src/connectors/postgres.js';
 import { connect, textOf } from './helpers.js';
 
 /** Records every SQL statement and returns canned rows. */
@@ -81,5 +81,26 @@ describe('postgres tools', () => {
     const res = await c.client.callTool({ name: 'db_list_tables', arguments: {} });
     expect(res.isError).toBe(true);
     expect(textOf(res)).not.toContain('password');
+  });
+
+  it('guard error text matches the Python template', async () => {
+    const c = await connect({ db: fakeDb().db });
+    close = c.close;
+    const res = await c.client.callTool({ name: 'db_query', arguments: { sql: 'DELETE FROM orders' } });
+    expect(textOf(res)).toBe('Only read queries are allowed (SELECT / WITH / VALUES / TABLE), got "DELETE".');
+  });
+
+  it('unexpected error text matches the Python template', async () => {
+    const c = await connect({ db: fakeDb([], 'boom').db });
+    close = c.close;
+    const res = await c.client.callTool({ name: 'db_list_tables', arguments: {} });
+    expect(textOf(res)).toBe('Tool "db_list_tables" failed unexpectedly. Check the server log for details.');
+  });
+
+  it('int8 values become numbers when safe, strings otherwise (like Python)', () => {
+    expect(parseInt8('2')).toBe(2);
+    expect(parseInt8(String(Number.MAX_SAFE_INTEGER))).toBe(Number.MAX_SAFE_INTEGER);
+    expect(parseInt8('9007199254740992')).toBe('9007199254740992');
+    expect(parseInt8('-9007199254740992')).toBe('-9007199254740992');
   });
 });

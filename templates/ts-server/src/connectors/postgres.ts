@@ -22,9 +22,25 @@ export interface PostgresOptions {
   log: Logger;
 }
 
+const INT8_OID = 20;
+
+/**
+ * node-postgres returns int8 (bigint, count(*), sum of ints) as a string. Return a number when it fits
+ * in a JavaScript number exactly, and keep the string otherwise. The Python template does the same.
+ */
+export function parseInt8(value: string): number | string {
+  const n = Number(value);
+  return Number.isSafeInteger(n) ? n : value;
+}
+
+const pgTypes = {
+  getTypeParser: ((oid: number, format?: 'text' | 'binary') =>
+    oid === INT8_OID && format !== 'binary' ? parseInt8 : pg.types.getTypeParser(oid, format as 'text')) as typeof pg.types.getTypeParser,
+};
+
 /** Every query runs in its own READ ONLY transaction with a statement timeout, then rolls back. */
 export function createPostgresDb(opts: PostgresOptions): ReadOnlyDb {
-  const pool = new pg.Pool({ connectionString: opts.url, max: 5, idleTimeoutMillis: 30_000 });
+  const pool = new pg.Pool({ connectionString: opts.url, max: 5, idleTimeoutMillis: 30_000, types: pgTypes });
   pool.on('error', (err) => opts.log.error('postgres pool error', { err }));
 
   return {

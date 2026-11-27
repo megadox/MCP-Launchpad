@@ -12,13 +12,17 @@ from dataclasses import dataclass, field
 from typing import Annotated, Any, Protocol
 
 from mcp.server.mcpserver import MCPServer
-from mcp.server.mcpserver.exceptions import ToolError
-from mcp.types import ToolAnnotations
+from mcp.types import CallToolResult, ToolAnnotations
 from pydantic import Field
 
+from ..tools.helpers import fail, instrument, ok
 from .sql_guard import check_read_only_sql
 
 log = logging.getLogger(__name__)
+
+# JavaScript clients lose precision above 2**53 - 1, so bigger integers travel as strings.
+# The TypeScript template parses int8 the same way.
+MAX_SAFE_INT = 2**53 - 1
 
 IDENT = r"^[A-Za-z_][A-Za-z0-9_$]*$"
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
@@ -43,6 +47,8 @@ class DbQueryError(Exception):
 
 
 def _jsonable(value: Any) -> Any:
+    if isinstance(value, int) and not isinstance(value, bool) and abs(value) > MAX_SAFE_INT:
+        return str(value)
     if isinstance(value, decimal.Decimal):
         return str(value)  # keep exact precision, same as node-postgres
     if isinstance(value, (dt.datetime, dt.date, dt.time)):
@@ -106,9 +112,10 @@ Scalar = str | int | float | bool | None
 
 def register_postgres_tools(server: MCPServer, db: ReadOnlyDb, max_rows: int) -> None:
     @server.tool(title="List tables", annotations=READ_ONLY)
+    @instrument("db_list_tables")
     async def db_list_tables(
         schema: Annotated[str | None, Field(pattern=IDENT, description='Schema name, e.g. "public". Omit for all.')] = None,
-    ) -> dict[str, Any]:
+    ) -> CallToolResult:
         """Lists tables and views the connected role can read, optionally filtered by schema."""
         res = await db.query(
             """SELECT table_schema AS schema, table_name AS name, table_type AS type
@@ -118,13 +125,15 @@ def register_postgres_tools(server: MCPServer, db: ReadOnlyDb, max_rows: int) ->
                 ORDER BY 1, 2""",
             [schema],
         )
-        return {"tables": res.rows}
+        text = "\n".join(f"{r['schema']}.{r['name']} ({r['type']})" for r in res.rows) or "No tables found."
+        return ok({"tables": res.rows}, text)
 
     @server.tool(title="Describe table", annotations=READ_ONLY)
+    @instrument("db_describe_table")
     async def db_describe_table(
         table: Annotated[str, Field(pattern=IDENT, description="Table name")],
         schema: Annotated[str, Field(pattern=IDENT, description="Schema name")] = "public",
-    ) -> dict[str, Any]:
+    ) -> CallToolResult:
         """Shows the columns, types and nullability of one table."""
         res = await db.query(
             """SELECT column_name AS name, data_type AS type, is_nullable = 'YES' AS nullable,
@@ -135,8 +144,8 @@ def register_postgres_tools(server: MCPServer, db: ReadOnlyDb, max_rows: int) ->
             [schema, table],
         )
         if not res.rows:
-            raise ToolError(f'Table "{schema}.{table}" was not found or is not readable.')
-        return {"schema": schema, "table": table, "columns": res.rows}
+            return fail(f'Table "{schema}.{table}" was not found or is not readable.')
+        return ok({"schema": schema, "table": table, "columns": res.rows})
 
     @server.tool(
         title="Run read-only SQL",
@@ -146,21 +155,23 @@ def register_postgres_tools(server: MCPServer, db: ReadOnlyDb, max_rows: int) ->
             f'{max_rows} rows. Use $1, $2 … placeholders with "params" instead of inlining values.'
         ),
     )
+    @instrument("db_query")
     async def db_query(
         sql: Annotated[str, Field(min_length=1, max_length=20_000, description="A single SELECT statement")],
         params: Annotated[list[Scalar], Field(max_length=100)] = [],  # noqa: B006 - pydantic copies defaults
-    ) -> dict[str, Any]:
+    ) -> CallToolResult:
         guard = check_read_only_sql(sql)
         if not guard.ok:
-            raise ToolError(guard.reason)
+            return fail(guard.reason)
         try:
             # Wrap so the row cap is enforced by the database, fetching one extra row to detect truncation.
             res = await db.query(f"SELECT * FROM ({guard.sql}) AS launchpad_q LIMIT {max_rows + 1}", list(params))
         except DbQueryError as exc:
-            raise ToolError(f"Query failed: {exc}") from exc
+            # Database errors (syntax, missing column, timeout) are useful to the model; pass the message through.
+            return fail(f"Query failed: {exc}")
         truncated = len(res.rows) > max_rows
         rows = res.rows[:max_rows]
-        return {"columns": res.columns, "rows": rows, "rowCount": len(rows), "truncated": truncated}
+        return ok({"columns": res.columns, "rows": rows, "rowCount": len(rows), "truncated": truncated})
 
     # Silence "unused" linters: the decorators register the functions.
     del db_list_tables, db_describe_table, db_query

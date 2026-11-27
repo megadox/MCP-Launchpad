@@ -72,3 +72,25 @@ async def test_unexpected_errors_do_not_leak() -> None:
         res = await client.call_tool("db_list_tables", {})
     assert res.is_error
     assert "password" not in text_of(res)
+
+
+async def test_guard_error_text_matches_typescript_template() -> None:
+    async with Client(create_server(db=FakeDb())) as client:
+        res = await client.call_tool("db_query", {"sql": "DELETE FROM orders"})
+    assert text_of(res) == 'Only read queries are allowed (SELECT / WITH / VALUES / TABLE), got "DELETE".'
+
+
+async def test_unexpected_error_text_matches_typescript_template() -> None:
+    async with Client(create_server(db=FakeDb(fail=RuntimeError("boom")))) as client:
+        res = await client.call_tool("db_list_tables", {})
+    assert text_of(res) == 'Tool "db_list_tables" failed unexpectedly. Check the server log for details.'
+
+
+def test_big_integers_become_strings_like_typescript() -> None:
+    from mcp_launchpad.connectors.postgres import _jsonable
+
+    assert _jsonable(2) == 2
+    assert _jsonable(2**53 - 1) == 2**53 - 1
+    assert _jsonable(2**53) == "9007199254740992"
+    assert _jsonable(-(2**53)) == "-9007199254740992"
+    assert _jsonable(True) is True

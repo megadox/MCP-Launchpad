@@ -9,6 +9,7 @@ dependencies = [
     "mcp>=2.3,<3",
     "pydantic-settings>=2.6",
     "uvicorn>=0.32",
+    "tzdata>=2024.1; sys_platform == 'win32'",  # zoneinfo has no system time zone database on Windows
 ]
 
 [project.optional-dependencies]

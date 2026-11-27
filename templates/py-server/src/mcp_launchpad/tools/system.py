@@ -5,50 +5,50 @@ from __future__ import annotations
 import platform
 import time
 from datetime import UTC, datetime
-from typing import Annotated, Any
+from typing import Annotated
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from mcp.server.mcpserver import MCPServer
-from mcp.server.mcpserver.exceptions import ToolError
-from mcp.types import ToolAnnotations
+from mcp.types import CallToolResult, ToolAnnotations
 from pydantic import Field
 
 from .. import SERVER_NAME, SERVER_VERSION
+from .helpers import fail, instrument, ok
 
 READ_ONLY = ToolAnnotations(read_only_hint=True, open_world_hint=False)
 
 
 def register_system_tools(server: MCPServer, transport: str, started_at: float) -> None:
     @server.tool(title="Server info", annotations=READ_ONLY)
-    def server_info() -> dict[str, Any]:
+    @instrument("server_info")
+    async def server_info() -> CallToolResult:
         """Returns the name, version, transport and uptime of this MCP server."""
-        return {
+        return ok({
             "name": SERVER_NAME,
             "version": SERVER_VERSION,
             "transport": transport,
             "uptimeSeconds": round(time.monotonic() - started_at),
             "python": platform.python_version(),
-        }
+        })
 
     @server.tool(title="Current time", annotations=READ_ONLY)
-    def current_time(
+    @instrument("current_time")
+    async def current_time(
         # camelCase on purpose: the argument name is part of the tool's public schema,
         # and it matches the TypeScript template.
         timeZone: Annotated[  # noqa: N803
             str, Field(description='IANA time zone, e.g. "Asia/Seoul" or "America/New_York"')
         ] = "UTC",
-    ) -> dict[str, Any]:
+    ) -> CallToolResult:
         """Returns the current date and time in the given IANA time zone (default UTC)."""
         try:
             tz = ZoneInfo(timeZone)
-        except (ZoneInfoNotFoundError, ValueError) as exc:
-            raise ToolError(f'Unknown time zone "{timeZone}". Use an IANA name such as "Asia/Seoul".') from exc
+        except (ZoneInfoNotFoundError, ValueError):
+            return fail(f'Unknown time zone "{timeZone}". Use an IANA name such as "Asia/Seoul".')
         now = datetime.now(UTC)
-        return {
-            "timeZone": timeZone,
-            "localTime": now.astimezone(tz).strftime("%Y-%m-%d %H:%M:%S"),
-            "iso": now.isoformat(timespec="milliseconds"),
-        }
+        local = now.astimezone(tz).strftime("%Y-%m-%d %H:%M:%S")
+        iso = now.isoformat(timespec="milliseconds").replace("+00:00", "Z")
+        return ok({"timeZone": timeZone, "localTime": local, "iso": iso}, f"{local} ({timeZone})")
 
     @server.resource("launchpad://about", name="about", title="About this server", mime_type="text/markdown")
     def about() -> str:
