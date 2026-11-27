@@ -4,7 +4,7 @@
 [Model Context Protocol](https://modelcontextprotocol.io) 서버를 위한 TypeScript·Python 템플릿입니다.
 노트북 데모가 아니라 실제 환경에서 돌릴 것을 전제로 만들었습니다.
 
-[English README](README.md) · [시작하기](docs/ko/getting-started.md) · [툴 추가하기](docs/ko/adding-tools.md) · [배포](docs/ko/deployment.md)
+[English README](README.md) · [시작하기](docs/ko/getting-started.md) · [툴 추가하기](docs/ko/adding-tools.md) · [배포](docs/ko/deployment.md) · [UI 사용 매뉴얼 (PDF)](docs/ko/ui-manual.pdf)
 
 ---
 

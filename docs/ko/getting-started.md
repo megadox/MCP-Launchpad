@@ -41,6 +41,7 @@ curl http://127.0.0.1:3000/healthz
 ```
 
 `npx @modelcontextprotocol/inspector`를 실행하고 `http://127.0.0.1:3000/mcp`로 접속하면 툴을 직접 호출해 볼 수 있습니다.
+Inspector·Claude Desktop·VS Code 화면별 사용법은 [UI 사용 매뉴얼 (PDF)](ui-manual.pdf)을 참고하세요.
 
 ## 4. DB 툴 켜기
 
