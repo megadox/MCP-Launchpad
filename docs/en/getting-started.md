@@ -45,7 +45,7 @@ Inspect it interactively with `npx @modelcontextprotocol/inspector` and connect 
 
 ```bash
 cp .env.example .env
-# set DATABASE_URL=postgresql://mcp_reader:mcp_reader@localhost:5432/launchpad
+# set DATABASE_URL=postgresql://mcp_reader:mcp_reader@localhost:5433/launchpad
 ```
 
 No database handy? `docker compose -f deploy/docker/docker-compose.yml up postgres` starts one with sample data

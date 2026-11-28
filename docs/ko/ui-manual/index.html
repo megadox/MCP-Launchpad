@@ -194,7 +194,7 @@ uv run mcp-launchpad --transport http</code></pre>
     "launchpad-ts": {
       "command": "node",
       "args": ["C:\\path\\to\\MCP-Launchpad\\templates\\ts-server\\dist\\index.js"],
-      "env": { "DATABASE_URL": "postgresql://mcp_reader:mcp_reader@localhost:5432/launchpad" }
+      "env": { "DATABASE_URL": "postgresql://mcp_reader:mcp_reader@localhost:5433/launchpad" }
     },
     "launchpad-py": {
       "command": "uv",
@@ -279,7 +279,7 @@ uv run mcp-launchpad --transport http</code></pre>
     <tr><td>401 Unauthorized</td><td>서버에 <code>MCP_AUTH_TOKEN</code>이 설정돼 있음. 클라이언트에 <code>Authorization: Bearer &lt;토큰&gt;</code> 헤더를 추가.</td></tr>
     <tr><td>403 / Invalid Host</td><td>외부 주소로 접속 중. 서버의 <code>ALLOWED_HOSTS</code>에 접속하는 호스트 이름을 추가.</td></tr>
     <tr><td><code>db_*</code> 툴이 목록에 없음</td><td><code>DATABASE_URL</code> 미설정. 서버 환경 변수(Claude Desktop은 <code>env</code>)에 추가 후 재시작.</td></tr>
-    <tr><td>DB 연결 실패 (Docker 밖에서)</td><td>compose의 Postgres는 호스트에 5432 포트를 열지 않습니다. 로컬 stdio 서버에서 쓰려면 compose 파일의 <code>postgres</code>에 <code>ports: ["127.0.0.1:5432:5432"]</code>를 추가하거나 별도 Postgres를 사용.</td></tr>
+    <tr><td>DB 연결 실패 (Docker 밖에서)</td><td>compose의 Postgres는 호스트의 <code>127.0.0.1:5433</code>으로 열립니다(기존 Postgres와 충돌 방지). 로컬 서버의 <code>DATABASE_URL</code> 포트가 5433인지, <code>docker compose ... up postgres</code>가 실행 중인지 확인.</td></tr>
     <tr><td>Claude Desktop에 서버가 안 보임</td><td>JSON 문법(쉼표, <code>\\</code>) 확인 → 앱 완전 종료 후 재실행. 로그는 설정 → 개발자 화면에서 확인.</td></tr>
     <tr><td><code>Unknown time zone</code> (Windows 로컬 Python)</td><td>최신 버전은 <code>tzdata</code>를 자동 설치합니다. <code>uv sync</code>를 다시 실행.</td></tr>
     <tr><td>stdio 모드에서 이상한 응답·끊김</td><td>직접 추가한 코드에서 <code>print</code>/<code>console.log</code>로 stdout에 쓰지 않았는지 확인. 로그는 반드시 stderr로.</td></tr>

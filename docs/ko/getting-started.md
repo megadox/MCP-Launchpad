@@ -47,7 +47,7 @@ Inspector·Claude Desktop·VS Code 화면별 사용법은 [UI 사용 매뉴얼 (
 
 ```bash
 cp .env.example .env
-# DATABASE_URL=postgresql://mcp_reader:mcp_reader@localhost:5432/launchpad
+# DATABASE_URL=postgresql://mcp_reader:mcp_reader@localhost:5433/launchpad
 ```
 
 DB가 없다면 `docker compose -f deploy/docker/docker-compose.yml up postgres`로 샘플 데이터와 SELECT 전용

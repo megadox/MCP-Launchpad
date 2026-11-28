@@ -4,7 +4,7 @@
       "command": "node",
       "args": ["E:\\Project\\MCP-Launchpad\\templates\\ts-server\\dist\\index.js"],
       "env": {
-        "DATABASE_URL": "postgresql://mcp_reader:mcp_reader@localhost:5432/launchpad"
+        "DATABASE_URL": "postgresql://mcp_reader:mcp_reader@localhost:5433/launchpad"
       }
     },
     "launchpad-py": {
