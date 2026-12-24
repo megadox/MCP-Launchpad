@@ -27,4 +27,4 @@ docker run --rm -p 3000:3000 \
 
 nginx 설정 예시는 [영문 가이드](../en/deployment.md)를 참고하세요.
 
-팀 공용 툴이라면 공유 토큰 하나로 충분합니다. 사용자별 접근 제어(OAuth, 툴별 권한)는 MCP Launchpad Pro에 포함됩니다.
+팀 공용 도구라면 공유 토큰 하나로 충분합니다. 사용자별 접근 제어(OAuth, 도구별 권한)는 MCP Launchpad Pro에 포함됩니다.

@@ -57,19 +57,19 @@
     <li>MCP Inspector로 테스트하기</li>
     <li>Claude Desktop에 연결하기</li>
     <li>VS Code에 연결하기</li>
-    <li>기본 제공 툴·리소스·프롬프트</li>
+    <li>기본 제공 도구·리소스·프롬프트</li>
     <li>문제 해결</li>
   </ol>
 
   <h2 style="margin-top:24pt">1. 개요</h2>
-  <p>MCP Launchpad Lite는 <b>MCP 서버</b>입니다. 서버 자체에는 화면이 없고, 사람이나 AI 모델은 <b>MCP 클라이언트</b>를 통해 서버의 툴을 호출합니다. 이 매뉴얼은 대표적인 클라이언트 세 가지를 다룹니다.</p>
+  <p>MCP Launchpad Lite는 <b>MCP 서버</b>입니다. 서버 자체에는 화면이 없고, 사람이나 AI 모델은 <b>MCP 클라이언트</b>를 통해 서버의 도구를 호출합니다. 이 매뉴얼은 대표적인 클라이언트 세 가지를 다룹니다.</p>
   <table>
     <tr><th style="width:24%">클라이언트</th><th style="width:38%">용도</th><th>연결 방식</th></tr>
-    <tr><td><b>MCP Inspector</b></td><td>개발자가 툴을 직접 눌러 보며 테스트·디버깅</td><td>Streamable HTTP 또는 stdio</td></tr>
-    <tr><td><b>Claude Desktop</b></td><td>Claude와 대화하면서 툴을 쓰게 함</td><td>stdio (서버를 프로세스로 실행)</td></tr>
-    <tr><td><b>VS Code</b></td><td>에디터의 에이전트 모드에서 툴 사용</td><td>stdio 또는 HTTP</td></tr>
+    <tr><td><b>MCP Inspector</b></td><td>개발자가 도구를 직접 눌러 보며 테스트·디버깅</td><td>Streamable HTTP 또는 stdio</td></tr>
+    <tr><td><b>Claude Desktop</b></td><td>Claude와 대화하면서 도구를 쓰게 함</td><td>stdio (서버를 프로세스로 실행)</td></tr>
+    <tr><td><b>VS Code</b></td><td>에디터의 에이전트 모드에서 도구 사용</td><td>stdio 또는 HTTP</td></tr>
   </table>
-  <div class="note">두 템플릿(TypeScript / Python)은 툴 이름, 인자, 응답이 같습니다. 이 매뉴얼의 모든 화면과 설명은 어느 쪽 서버에도 그대로 적용됩니다.</div>
+  <div class="note">두 템플릿(TypeScript / Python)은 도구 이름, 입력값, 응답이 같습니다. 이 매뉴얼의 모든 화면과 설명은 어느 쪽 서버에도 그대로 적용됩니다.</div>
 </section>
 
 <section>
@@ -96,7 +96,7 @@ cd templates/py-server
 uv sync --extra postgres
 uv run mcp-launchpad --transport http</code></pre>
   <p><code>--transport</code>를 빼면 <b>stdio</b> 모드로 실행됩니다. stdio는 Claude Desktop처럼 클라이언트가 서버를 직접 띄우는 방식이라, 터미널에서 실행해 두는 용도가 아닙니다.</p>
-  <p>DB 툴(<code>db_*</code>)은 환경 변수 <code>DATABASE_URL</code>이 있을 때만 나타납니다. 설정 항목은 각 템플릿의 <code>.env.example</code>을 참고하세요.</p>
+  <p>DB 도구(<code>db_*</code>)는 환경 변수 <code>DATABASE_URL</code>이 있을 때만 나타납니다. 설정 항목은 각 템플릿의 <code>.env.example</code>을 참고하세요.</p>
   <div class="warn"><b>보안 설정</b><br>
   · <code>HOST</code>를 <code>127.0.0.1</code>이 아닌 주소로 바꾸면 <code>ALLOWED_HOSTS</code>를 반드시 지정해야 합니다(없으면 서버가 시작을 거부합니다).<br>
   · <code>MCP_AUTH_TOKEN</code>(16자 이상)을 설정하면 모든 HTTP 요청에 <code>Authorization: Bearer &lt;토큰&gt;</code> 헤더가 필요합니다.</div>
@@ -104,7 +104,7 @@ uv run mcp-launchpad --transport http</code></pre>
 
 <section>
   <h2>3. MCP Inspector로 테스트하기</h2>
-  <p>MCP Inspector는 MCP 공식 테스트 도구입니다. 툴 목록 확인, 인자 입력, 실행 결과와 프로토콜 메시지를 한 화면에서 볼 수 있습니다.</p>
+  <p>MCP Inspector는 MCP 공식 테스트 프로그램입니다. 도구 목록 확인, 입력값 입력, 실행 결과와 프로토콜 메시지를 한 화면에서 볼 수 있습니다.</p>
   <h3>3.1 실행</h3>
   <pre><code>npx @modelcontextprotocol/inspector</code></pre>
   <p>브라우저가 자동으로 열립니다. 열리지 않으면 터미널에 출력된 <code>http://127.0.0.1:6274?MCP_INSPECTOR_API_TOKEN=…</code> 주소를 그대로 엽니다. 토큰이 붙은 전체 주소를 써야 합니다.</p>
@@ -117,7 +117,7 @@ uv run mcp-launchpad --transport http</code></pre>
     <li><b>URL</b>에 서버 주소를 넣고(예: <code>http://localhost:3002/mcp</code>) <b>Add</b>를 누릅니다.</li>
   </ol>
   <figure class="narrow"><img src="img/add-server.png"><figcaption>그림 1. Add server 대화상자 — Python 서버(:3002)를 HTTP로 등록</figcaption></figure>
-  <div class="note">stdio로 테스트하려면 Transport를 <code>stdio</code>로 두고 Command에 <code>node</code>, Arguments에 <code>dist/index.js</code>의 전체 경로를 넣습니다. Environment에 <code>DATABASE_URL=…</code>을 넣으면 DB 툴도 나타납니다.</div>
+  <div class="note">stdio로 테스트하려면 Transport를 <code>stdio</code>로 두고 Command에 <code>node</code>, Arguments에 <code>dist/index.js</code>의 전체 경로를 넣습니다. Environment에 <code>DATABASE_URL=…</code>을 넣으면 DB 도구도 나타납니다.</div>
 </section>
 
 <section>
@@ -134,13 +134,13 @@ uv run mcp-launchpad --transport http</code></pre>
 </section>
 
 <section>
-  <h3 style="margin-top:0">3.4 툴 실행</h3>
+  <h3 style="margin-top:0">3.4 도구 실행</h3>
   <ol class="steps">
-    <li><b>Tools</b> 탭에서 왼쪽 목록의 툴을 고릅니다(예: <b>Run read-only SQL</b> / <code>db_query</code>).</li>
-    <li>가운데 폼에 인자를 입력합니다. <code>*</code> 표시는 필수 인자입니다. <b>Edit as JSON</b>을 켜면 인자를 JSON으로 한 번에 입력할 수 있습니다.</li>
+    <li><b>Tools</b> 탭에서 왼쪽 목록의 도구를 고릅니다(예: <b>Run read-only SQL</b> / <code>db_query</code>).</li>
+    <li>가운데 폼에 값을 입력합니다. <code>*</code> 표시는 필수 입력값입니다. <b>Edit as JSON</b>을 켜면 입력값을 JSON으로 한 번에 입력할 수 있습니다.</li>
     <li><b>Execute Tool</b>을 누릅니다.</li>
   </ol>
-  <figure><img src="img/tool-form.png"><figcaption>그림 3. db_query 입력 폼. READ-ONLY 배지는 서버가 이 툴을 읽기 전용으로 선언했다는 뜻입니다.</figcaption></figure>
+  <figure><img src="img/tool-form.png"><figcaption>그림 3. db_query 입력 폼. READ-ONLY 배지는 서버가 이 도구를 읽기 전용으로 선언했다는 뜻입니다.</figcaption></figure>
   <div class="warn"><b>Params 칸 주의</b> — <code>params</code>는 JSON 배열이어야 합니다. 값이 없으면 <code>[]</code> 그대로 둡니다. JSON이 깨지면 “Not valid JSON” 경고가 뜨고 Execute Tool 버튼이 비활성화됩니다. 값을 넣을 때는 SQL에 <code>$1</code>, <code>$2</code>를 쓰고 <code>["paid"]</code>처럼 순서대로 넣습니다.</div>
 </section>
 
@@ -159,7 +159,7 @@ uv run mcp-launchpad --transport http</code></pre>
 
 <section>
   <h3 style="margin-top:0">3.6 오류 화면</h3>
-  <p>툴이 실패하면 빨간 <b>Tool Error</b> 상자에 이유가 나옵니다. 이 메시지는 AI 모델도 그대로 읽고 스스로 수정합니다.</p>
+  <p>도구가 실패하면 빨간 <b>Tool Error</b> 상자에 이유가 나옵니다. 이 메시지는 AI 모델도 그대로 읽고 스스로 수정합니다.</p>
   <figure><img src="img/tool-error.png"><figcaption>그림 5. 쓰기 쿼리(DELETE)는 DB에 닿기 전에 거부됩니다.</figcaption></figure>
   <table>
     <tr><th style="width:42%">메시지</th><th>원인과 조치</th></tr>
@@ -206,10 +206,10 @@ uv run mcp-launchpad --transport http</code></pre>
     <li>TypeScript는 먼저 <code>npm run build</code>로 <code>dist/index.js</code>를 만들어 둡니다.</li>
     <li>Windows 경로의 <code>\</code>는 JSON 안에서 <code>\\</code>로 씁니다.</li>
     <li>파일을 저장하고 Claude Desktop을 <b>완전히 종료</b>(트레이 아이콘에서 종료)한 뒤 다시 엽니다.</li>
-    <li>대화 입력창의 도구(커넥터) 메뉴에 <code>launchpad-ts</code>와 툴 목록이 보이면 연결된 것입니다.</li>
+    <li>대화 입력창의 도구(커넥터) 메뉴에 <code>launchpad-ts</code>와 도구 목록이 보이면 연결된 것입니다.</li>
   </ol>
   <h3>4.3 사용</h3>
-  <p>평소처럼 질문하면 Claude가 필요한 툴을 골라 호출합니다(예: “지역별 고객 수를 알려줘”, “paid 주문 합계를 고객별로 보여줘”). 툴을 처음 쓸 때 허용 여부를 묻는 창이 뜹니다. 호출된 툴과 인자는 대화 안의 툴 호출 블록을 펼쳐 볼 수 있고, 결과가 이상하면 같은 인자로 Inspector에서 실행해 비교하세요.</p>
+  <p>평소처럼 질문하면 Claude가 필요한 도구를 골라 호출합니다(예: “지역별 고객 수를 알려줘”, “paid 주문 합계를 고객별로 보여줘”). 도구를 처음 쓸 때 허용 여부를 묻는 창이 뜹니다. 호출된 도구와 입력값은 대화 안의 도구 호출 블록을 펼쳐 볼 수 있고, 결과가 이상하면 같은 입력값으로 Inspector에서 실행해 비교하세요.</p>
 </section>
 
 <section>
@@ -236,7 +236,7 @@ uv run mcp-launchpad --transport http</code></pre>
   <ol class="steps">
     <li>파일을 저장하면 서버 이름 위에 <b>Start</b> 링크가 나타납니다. 누르면 서버가 시작됩니다.</li>
     <li><code>launchpad-http</code>는 처음 시작할 때 토큰 입력 창이 뜹니다. 입력값은 VS Code가 안전하게 보관합니다. 서버에 <code>MCP_AUTH_TOKEN</code>을 설정하지 않았다면 <code>headers</code> 줄을 지워도 됩니다.</li>
-    <li>Chat 뷰를 <b>Agent</b> 모드로 바꾸고, 도구 버튼에서 Launchpad 툴이 켜져 있는지 확인합니다.</li>
+    <li>Chat 뷰를 <b>Agent</b> 모드로 바꾸고, 도구 버튼에서 Launchpad 도구가 켜져 있는지 확인합니다.</li>
     <li>Docker로 띄운 서버를 쓰려면 <code>url</code>을 <code>http://localhost:3001/mcp</code>(TS) 또는 <code>:3002</code>(Python)로 바꿉니다.</li>
   </ol>
   <p>명령 팔레트(<code>Ctrl+Shift+P</code>)의 <b>MCP: List Servers</b>에서 서버 시작·중지·재시작과 출력 로그 확인을 할 수 있습니다.</p>
@@ -244,16 +244,16 @@ uv run mcp-launchpad --transport http</code></pre>
 
 <section>
   <h2>6. 기본 제공 기능</h2>
-  <h3>툴</h3>
+  <h3>도구</h3>
   <table>
-    <tr><th style="width:22%">툴</th><th style="width:30%">인자</th><th>설명</th></tr>
+    <tr><th style="width:22%">도구</th><th style="width:30%">입력값</th><th>설명</th></tr>
     <tr><td><code>server_info</code></td><td>없음</td><td>서버 이름, 버전, 전송 방식, 가동 시간</td></tr>
     <tr><td><code>current_time</code></td><td><code>timeZone</code> (기본 <code>UTC</code>)</td><td>IANA 시간대의 현재 시각. 예: <code>Asia/Seoul</code></td></tr>
     <tr><td><code>db_list_tables</code></td><td><code>schema</code> (선택)</td><td>읽을 수 있는 테이블·뷰 목록</td></tr>
     <tr><td><code>db_describe_table</code></td><td><code>table</code>, <code>schema</code> (기본 <code>public</code>)</td><td>컬럼 이름, 타입, NULL 허용, 기본값</td></tr>
     <tr><td><code>db_query</code></td><td><code>sql</code>, <code>params</code> (배열)</td><td>읽기 전용 SQL 한 문장 실행. 최대 200행</td></tr>
   </table>
-  <p><code>db_*</code> 툴은 <code>DATABASE_URL</code>이 설정된 경우에만 나타납니다.</p>
+  <p><code>db_*</code> 도구는 <code>DATABASE_URL</code>이 설정된 경우에만 나타납니다.</p>
   <h3>리소스·프롬프트</h3>
   <table>
     <tr><th style="width:30%">이름</th><th>설명</th></tr>
@@ -278,7 +278,7 @@ uv run mcp-launchpad --transport http</code></pre>
     <tr><td>Inspector에서 연결 스위치가 바로 꺼짐</td><td>주소 끝에 <code>/mcp</code>가 있는지, Transport가 <code>streamable-http</code>인지, <code>/healthz</code>가 열리는지 확인.</td></tr>
     <tr><td>401 Unauthorized</td><td>서버에 <code>MCP_AUTH_TOKEN</code>이 설정돼 있음. 클라이언트에 <code>Authorization: Bearer &lt;토큰&gt;</code> 헤더를 추가.</td></tr>
     <tr><td>403 / Invalid Host</td><td>외부 주소로 접속 중. 서버의 <code>ALLOWED_HOSTS</code>에 접속하는 호스트 이름을 추가.</td></tr>
-    <tr><td><code>db_*</code> 툴이 목록에 없음</td><td><code>DATABASE_URL</code> 미설정. 서버 환경 변수(Claude Desktop은 <code>env</code>)에 추가 후 재시작.</td></tr>
+    <tr><td><code>db_*</code> 도구가 목록에 없음</td><td><code>DATABASE_URL</code> 미설정. 서버 환경 변수(Claude Desktop은 <code>env</code>)에 추가 후 재시작.</td></tr>
     <tr><td>DB 연결 실패 (Docker 밖에서)</td><td>compose의 Postgres는 호스트의 <code>127.0.0.1:5433</code>으로 열립니다(기존 Postgres와 충돌 방지). 로컬 서버의 <code>DATABASE_URL</code> 포트가 5433인지, <code>docker compose ... up postgres</code>가 실행 중인지 확인.</td></tr>
     <tr><td>Claude Desktop에 서버가 안 보임</td><td>JSON 문법(쉼표, <code>\\</code>) 확인 → 앱 완전 종료 후 재실행. 로그는 설정 → 개발자 화면에서 확인.</td></tr>
     <tr><td><code>Unknown time zone</code> (Windows 로컬 Python)</td><td>최신 버전은 <code>tzdata</code>를 자동 설치합니다. <code>uv sync</code>를 다시 실행.</td></tr>

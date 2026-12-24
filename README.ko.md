@@ -4,7 +4,7 @@
 [Model Context Protocol](https://modelcontextprotocol.io) 서버를 위한 TypeScript·Python 템플릿입니다.
 노트북 데모가 아니라 실제 환경에서 돌릴 것을 전제로 만들었습니다.
 
-[English README](README.md) · [시작하기](docs/ko/getting-started.md) · [툴 추가하기](docs/ko/adding-tools.md) · [배포](docs/ko/deployment.md) · [UI 사용 매뉴얼 (PDF)](docs/ko/ui-manual.pdf)
+[English README](README.md) · [시작하기](docs/ko/getting-started.md) · [도구 추가하기](docs/ko/adding-tools.md) · [배포](docs/ko/deployment.md) · [UI 사용 매뉴얼 (PDF)](docs/ko/ui-manual.pdf)
 
 ---
 
@@ -17,12 +17,12 @@
 | 설정 | 환경변수 / `.env` 검증, 잘못되면 명확한 메시지와 함께 즉시 종료 | 동일 (pydantic-settings) |
 | HTTP 보안 | Host/Origin 검사(DNS 리바인딩 방지), 선택적 Bearer 토큰, `/healthz` | 동일 |
 | 로깅 | **stderr**로 JSON 라인 출력 (stdio 프로토콜을 깨뜨리지 않음) | 동일 |
-| 예제 | `server_info`, `current_time` 툴, 리소스 1개, 프롬프트 1개 | 동일 |
+| 예제 | `server_info`, `current_time` 도구, 리소스 1개, 프롬프트 1개 | 동일 |
 | Postgres 커넥터 | `db_list_tables`, `db_describe_table`, `db_query` (읽기 전용) | 동일 (asyncpg) |
 | 테스트 | Vitest, 인메모리 클라이언트 + 실제 HTTP | pytest, 인메모리 클라이언트 + 실제 HTTP |
 | 배포 | Dockerfile, 샘플 DB 포함 docker-compose, GitHub Actions CI | 동일 |
 
-두 템플릿은 **툴 이름과 인자 이름이 같아서**, 어느 쪽을 쓰든 클라이언트 설정과 문서를 그대로 쓸 수 있습니다.
+두 템플릿은 **도구 이름과 입력값 이름이 같아서**, 어느 쪽을 쓰든 클라이언트 설정과 문서를 그대로 쓸 수 있습니다.
 
 ### 읽기 전용 DB 커넥터의 다중 방어
 
@@ -86,14 +86,14 @@ npx @modelcontextprotocol/inspector        # 위 URL 중 하나로 접속
 | `ALLOWED_HOSTS` | — | `HOST`가 루프백이 아니면 **필수**. 쉼표로 구분한 호스트명 |
 | `MCP_AUTH_TOKEN` | — | 16자 이상. 클라이언트는 `Authorization: Bearer <token>` 전송 |
 | `LOG_LEVEL` | `info` | `debug` / `info` / `warn` / `error` |
-| `DATABASE_URL` | — | 설정하면 `db_*` 툴이 활성화됨 |
+| `DATABASE_URL` | — | 설정하면 `db_*` 도구를 사용할 수 있음 |
 | `DB_MAX_ROWS` | `200` | `db_query` 최대 행 수 |
 | `DB_STATEMENT_TIMEOUT_MS` | `5000` | 문장별 타임아웃 |
 
 ## Lite와 Pro
 
 위 내용이 전부 무료·MIT인 Lite입니다. **Pro**는 보안 검토를 통과하고 팀 단위로 운영하는 데 필요한 것을 더합니다:
-OAuth 연동, 툴별 역할 기반 권한, 민감정보 마스킹이 포함된 감사 로그, rate limit, REST·문서 커넥터,
+OAuth 연동, 도구별 역할 기반 권한, 민감정보 마스킹이 포함된 감사 로그, rate limit, REST·문서 커넥터,
 Cloudflare Workers·사내(폐쇄망) 배포 가이드, 설치·운영 영상. *(출시 예정)*
 
 ## 라이선스
