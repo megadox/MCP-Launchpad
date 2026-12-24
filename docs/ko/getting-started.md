@@ -40,10 +40,10 @@ uv run mcp-launchpad --transport http        # Python
 curl http://127.0.0.1:3000/healthz
 ```
 
-`npx @modelcontextprotocol/inspector`를 실행하고 `http://127.0.0.1:3000/mcp`로 접속하면 툴을 직접 호출해 볼 수 있습니다.
+`npx @modelcontextprotocol/inspector`를 실행하고 `http://127.0.0.1:3000/mcp`로 접속하면 도구를 직접 호출해 볼 수 있습니다.
 Inspector·Claude Desktop·VS Code 화면별 사용법은 [UI 사용 매뉴얼 (PDF)](ui-manual.pdf)을 참고하세요.
 
-## 4. DB 툴 켜기
+## 4. DB 도구 켜기
 
 ```bash
 cp .env.example .env
@@ -61,4 +61,4 @@ DB가 없다면 `docker compose -f deploy/docker/docker-compose.yml up postgres`
 | `Invalid configuration: ALLOWED_HOSTS` | HTTP를 루프백이 아닌 `HOST`에 바인딩했습니다. 클라이언트가 쓰는 호스트명을 지정하세요. |
 | HTTP `403` / `421` | 요청의 `Host` 또는 `Origin`이 `ALLOWED_HOSTS`에 없습니다. |
 | HTTP `401` | `MCP_AUTH_TOKEN`이 설정됐는데 클라이언트가 `Authorization: Bearer …`를 보내지 않았습니다. |
-| `db_*` 툴이 안 보임 | `DATABASE_URL`이 비어 있습니다 (Python은 `uv sync --extra postgres`도 필요). |
+| `db_*` 도구가 안 보임 | `DATABASE_URL`이 비어 있습니다 (Python은 `uv sync --extra postgres`도 필요). |
